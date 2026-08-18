@@ -1,5 +1,6 @@
 # Local .terraform directories
 .terraform/
+**/.terraform/
 
 # .tfstate files
 *.tfstate
@@ -23,6 +24,8 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 
+.terraform.lock.hcl
+
 # Ignore transient lock info files created by terraform apply
 .terraform.tfstate.lock.info
 
@@ -42,3 +45,19 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Terraform state and plan outputs
+*.tfplan
+*.tfplan.*
+
+# Local provider/cache artifacts
+
+# Lambda/package artifacts created during local builds
+**/*.zip
+terraform/lambda/*.zip
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
