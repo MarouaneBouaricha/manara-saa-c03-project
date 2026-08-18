@@ -1,10 +1,10 @@
 # WAF Web ACL for CloudFront and CloudWatch alarms
 resource "aws_wafv2_web_acl" "main" {
+  provider = aws.us_east_1
+
   name        = "${var.project_name}-waf"
   description = "WAF for ${var.project_name} e-commerce platform"
   scope       = "CLOUDFRONT"
-
-  provider = aws
 
   default_action {
     allow {}
