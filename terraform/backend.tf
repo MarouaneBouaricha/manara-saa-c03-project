@@ -10,6 +10,6 @@ terraform {
     key            = "full-architecture/terraform.tfstate"
     region         = "us-east-1"
     encrypt        = true
-    dynamodb_table = "aws-sa-lab-dev-terraform-lock"
+    dynamodb_table = "aws-saa-lab-dev-terraform-lock"
   }
 }
