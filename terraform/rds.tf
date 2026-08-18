@@ -13,7 +13,7 @@ resource "aws_rds_cluster" "main" {
   cluster_identifier     = "${var.project_name}-aurora-cluster"
   engine                 = "aurora-postgresql"
   engine_mode            = "provisioned"
-  engine_version         = "15.4"
+  engine_version         = "15.18"
   database_name          = var.db_name
   master_username        = "dbadmin"
   master_password        = "ChangeMe123!"
