@@ -74,8 +74,8 @@ resource "aws_iam_role_policy" "lambda_services" {
 
 data "archive_file" "get_products" {
   type        = "zip"
-  source_file = "${path.module}/lambda/get_products.py"
-  output_path = "${path.module}/lambda/get_products.zip"
+  source_file = "${path.module}/../lambda/get_products.py"
+  output_path = "${path.module}/../lambda/get_products.zip"
 }
 
 resource "aws_lambda_function" "get_products" {
@@ -119,8 +119,8 @@ resource "aws_lambda_permission" "get_products" {
 
 data "archive_file" "create_order" {
   type        = "zip"
-  source_file = "${path.module}/lambda/create_order.py"
-  output_path = "${path.module}/lambda/create_order.zip"
+  source_file = "${path.module}/../lambda/create_order.py"
+  output_path = "${path.module}/../lambda/create_order.zip"
 }
 
 resource "aws_lambda_function" "create_order" {
@@ -163,8 +163,8 @@ resource "aws_lambda_permission" "create_order" {
 
 data "archive_file" "process_payment" {
   type        = "zip"
-  source_file = "${path.module}/lambda/process_payment.py"
-  output_path = "${path.module}/lambda/process_payment.zip"
+  source_file = "${path.module}/../lambda/process_payment.py"
+  output_path = "${path.module}/../lambda/process_payment.zip"
 }
 
 resource "aws_lambda_function" "process_payment" {
