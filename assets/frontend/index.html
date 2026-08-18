@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manara E-Commerce</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Manara E-Commerce</div>
+      <button id="logoutBtn" class="secondary hidden">Logout</button>
+    </header>
+
+    <main class="container">
+      <section id="authPanel" class="panel">
+        <h2>Sign in</h2>
+        <form id="loginForm">
+          <label>
+            Username
+            <input id="username" type="text" required placeholder="user@example.com" />
+          </label>
+
+          <label>
+            Password
+            <input id="password" type="password" required placeholder="Your password" />
+          </label>
+
+          <button type="submit" class="primary">Login</button>
+        </form>
+        <p class="muted">
+          Create the user in Cognito first, then sign in here to access the product catalog and place orders.
+        </p>
+      </section>
+
+      <section id="storePanel" class="hidden">
+        <div class="toolbar">
+          <div>
+            <h2>Products</h2>
+          </div>
+          <div class="status" id="statusBox">Ready</div>
+        </div>
+
+        <div class="catalog" id="productList"></div>
+
+        <aside class="cart panel">
+          <h3>Cart</h3>
+          <div id="cartItems"></div>
+          <div class="cart-summary">
+            <strong>Total:</strong>
+            <span id="cartTotal">$0.00</span>
+          </div>
+          <button id="checkoutBtn" class="primary">Place Order</button>
+        </aside>
+      </section>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/amazon-cognito-identity-js/3.5.1/amazon-cognito-identity.min.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
