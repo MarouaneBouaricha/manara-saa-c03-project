@@ -72,6 +72,25 @@ resource "aws_iam_role_policy" "lambda_services" {
   })
 }
 
+resource "aws_iam_role_policy" "lambda_read_secrets" {
+  name = "${var.project_name}-lambda-read-secrets"
+  role = aws_iam_role.lambda_common.id
+
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "secretsmanager:GetSecretValue",
+          "secretsmanager:DescribeSecret"
+        ],
+        Resource = [aws_secretsmanager_secret.db_creds.arn]
+      }
+    ]
+  })
+}
+
 data "archive_file" "get_products" {
   type        = "zip"
   source_file = "${path.module}/../lambda/get_products.py"
@@ -97,6 +116,7 @@ resource "aws_lambda_function" "get_products" {
     variables = {
       DB_HOST        = aws_rds_cluster.main.endpoint
       DB_NAME        = var.db_name
+      DB_SECRET_ARN  = aws_secretsmanager_secret.db_creds.arn
       REDIS_HOST     = aws_elasticache_replication_group.main.primary_endpoint_address
       REDIS_PORT     = "6379"
       PROJECT_NAME   = var.project_name
@@ -142,6 +162,7 @@ resource "aws_lambda_function" "create_order" {
     variables = {
       DB_HOST        = aws_rds_cluster.main.endpoint
       DB_NAME        = var.db_name
+      DB_SECRET_ARN  = aws_secretsmanager_secret.db_creds.arn
       SQS_QUEUE_URL  = aws_sqs_queue.orders.url
       PROJECT_NAME   = var.project_name
     }
@@ -186,6 +207,7 @@ resource "aws_lambda_function" "process_payment" {
     variables = {
       DB_HOST          = aws_rds_cluster.main.endpoint
       DB_NAME          = var.db_name
+      DB_SECRET_ARN    = aws_secretsmanager_secret.db_creds.arn
       SNS_TOPIC_ARN    = aws_sns_topic.order_notifications.arn
       PROJECT_NAME     = var.project_name
     }

@@ -67,6 +67,11 @@ output "redis_endpoint" {
   value       = aws_elasticache_replication_group.main.primary_endpoint_address
 }
 
+output "db_credentials_secret_arn" {
+  description = "Secrets Manager ARN for DB credentials"
+  value       = aws_secretsmanager_secret.db_creds.arn
+}
+
 # --- Messaging ---
 
 output "sqs_orders_queue_url" {

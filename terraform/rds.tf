@@ -9,6 +9,31 @@ resource "aws_db_subnet_group" "main" {
   }
 }
 
+resource "random_password" "db_password" {
+  length           = 24
+  special          = true
+  override_special = "@#%&*"
+}
+
+resource "aws_secretsmanager_secret" "db_creds" {
+  name        = "${var.project_name}-db-credentials"
+  description = "Database credentials for ${var.project_name}"
+
+  tags = {
+    Project = var.project_name
+  }
+}
+
+resource "aws_secretsmanager_secret_version" "db_creds_version" {
+  secret_id     = aws_secretsmanager_secret.db_creds.id
+  secret_string = jsonencode({
+    username = "dbadmin",
+    password = random_password.db_password.result,
+    host     = aws_rds_cluster.main.endpoint,
+    dbname   = var.db_name
+  })
+}
+
 resource "aws_rds_cluster" "main" {
   cluster_identifier     = "${var.project_name}-aurora-cluster"
   engine                 = "aurora-postgresql"
@@ -16,7 +41,7 @@ resource "aws_rds_cluster" "main" {
   engine_version         = "15.18"
   database_name          = var.db_name
   master_username        = "dbadmin"
-  master_password        = "ChangeMe123!"
+  master_password        = random_password.db_password.result
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [aws_security_group.aurora.id]
   skip_final_snapshot    = true

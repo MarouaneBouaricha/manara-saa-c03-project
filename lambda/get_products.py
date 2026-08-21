@@ -11,6 +11,8 @@ and proper VPC configuration to reach Aurora and Redis.
 import json
 import logging
 import os
+import boto3
+from botocore.exceptions import ClientError
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -20,9 +22,33 @@ DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_NAME = os.environ.get("DB_NAME", "ecommerce")
 REDIS_HOST = os.environ.get("REDIS_HOST", "localhost")
 REDIS_PORT = os.environ.get("REDIS_PORT", "6379")
+DB_SECRET_ARN = os.environ.get("DB_SECRET_ARN")
 
 # Cache TTL in seconds
 CACHE_TTL = 300  # 5 minutes
+
+_secrets_client = boto3.client("secretsmanager")
+_cached_secrets = {}
+
+
+def get_secret(secret_arn):
+    if not secret_arn:
+        return None
+    if secret_arn in _cached_secrets:
+        return _cached_secrets[secret_arn]
+
+    try:
+        resp = _secrets_client.get_secret_value(SecretId=secret_arn)
+        secret_string = resp.get("SecretString")
+        if secret_string:
+            secret = json.loads(secret_string)
+        else:
+            secret = None
+        _cached_secrets[secret_arn] = secret
+        return secret
+    except ClientError as e:
+        logger.error("Unable to read secret %s: %s", secret_arn, str(e))
+        return None
 
 
 def handler(event, context):
@@ -43,6 +69,13 @@ def handler(event, context):
     logger.info("Query params: %s", json.dumps(event.get("queryStringParameters") or {}))
 
     try:
+        # Attempt to load DB connection info from Secrets Manager (if configured)
+        if DB_SECRET_ARN:
+            secret = get_secret(DB_SECRET_ARN)
+            if secret:
+                DB_HOST = secret.get("host", DB_HOST)
+                DB_NAME = secret.get("dbname", DB_NAME)
+
         # Extract query parameters
         params = event.get("queryStringParameters") or {}
         category = params.get("category", "all")
