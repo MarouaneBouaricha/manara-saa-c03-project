@@ -87,37 +87,21 @@ The project includes:
 5. `process_payment` consumes the queue message
 6. The process handler emits notifications and records processing outcomes
 
-## Design strengths
+### Secrets Manager usage in this project
 
-This architecture demonstrates several important AWS design principles:
-- serverless scaling with low operational overhead
-- asynchronous processing through queueing
-- separation of concerns across presentation, API, and business logic
-- caching to reduce database load
-- security controls built into the platform
-- monitoring and alarms to improve operational awareness
+- Terraform now generates a random password and stores DB credentials in a Secrets Manager secret: `aws_secretsmanager_secret.db_creds`.
+- The secret is seeded with a JSON object containing `username`, `password`, `host`, and `dbname`.
+- The DB master password for the Aurora cluster is generated with `random_password.db_password` and used for `master_password` on the cluster.
+- Each Lambda receives `DB_SECRET_ARN` as an environment variable and is granted `secretsmanager:GetSecretValue` permission via an IAM policy attached to the Lambda role.
+- The `get_products` Lambda has been updated to read `DB_SECRET_ARN` at cold start, fetch the secret via the AWS SDK, cache it in memory, and use the secret values (host/dbname) instead of embedding sensitive values in code or environment variables.
 
-## Design trade-offs and better options
+Runtime flow
 
-The current project is intentionally simple and educational. For a production-grade implementation, better options include:
+1. Terraform (or another provisioning process) creates the Secrets Manager secret and seeds it with the initial DB credentials.
+2. Terraform deploys the Aurora cluster using the generated password.
+3. Lambdas are deployed with `DB_SECRET_ARN` in their environment, but without secret plaintext.
+4. When a Lambda executes (cold start), it calls Secrets Manager to retrieve the secret and caches it for subsequent warm invocations.
+5. The Lambda uses the returned values to open DB connections; when rotation occurs, the next cold start will pick up the new credentials.
 
-- externalize database credentials with AWS Secrets Manager
-- use a custom domain and ACM certificate instead of default CloudFront and API endpoints
-- add API Gateway request/response validation and throttling policies
-- isolate environments using separate Terraform workspaces or state backends
-- add DynamoDB or a separate transactional services layer if the workload grows
-- add X-Ray tracing and stronger CI/CD validation
 
-## Production hardening suggestions
 
-Before production, consider:
-- separate dev, staging, and prod infrastructure
-- least-privilege IAM review for every Lambda and supporting service
-- encryption at rest and in transit for all sensitive data
-- backup strategy and recovery testing for Aurora
-- regular patching and dependency review for all application code
-- audit logs for admin actions and security changes
-
-## Summary
-
-This project is a practical example of a multi-service, serverless e-commerce architecture on AWS. It is useful for learning and architecture validation, and it provides a strong foundation for cases where you want to demonstrate resilience, security, and event-driven processing in a real cloud environment.
